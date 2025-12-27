@@ -1,0 +1,39 @@
+import { createContext, useState, useEffect, useContext } from "react";
+import {jwtDecode} from "jwt-decode";
+
+export const AuthContext = createContext(null);
+
+export const AuthProvider = ({children}) => {
+    const [token, setToken] = useState(localStorage.getItem("token"));
+    const [user, setUser] = useState(null);
+
+    useEffect(() => {
+        if (token) {
+            const decoded = jwtDecode(token);
+            setUser({
+                username: decoded.sub,
+                role: decoded.role
+            });
+        } else {
+            setUser(null);
+        }
+    }, [token]);
+
+    const login = (jwt) => {
+        localStorage.setItem("token", jwt);
+        setToken(jwt);
+    };
+
+    const logout = () => {
+        localStorage.removeItem("token");
+        setToken(null);
+    }
+
+    return (
+        <AuthContext.Provider value={{token, user, login, logout}}>
+            {children}
+        </AuthContext.Provider>
+    )
+}
+
+export const useAuth = () => useContext(AuthContext);
